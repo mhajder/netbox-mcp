@@ -27,6 +27,7 @@ from netbox_mcp.netbox_client import get_netbox_config_from_env
 from netbox_mcp.netbox_client import get_transport_config_from_env
 from netbox_mcp.sentry_init import init_sentry
 from netbox_mcp.tools import register_tools
+from netbox_mcp.tools.common import READ_ONLY_TAG
 from netbox_mcp.utils import HEALTH_PATH
 from netbox_mcp.utils import HTTP_TRANSPORTS
 from netbox_mcp.utils import TRANSPORT_ALIASES
@@ -75,30 +76,83 @@ except Exception as e:
     raise
 
 
+# The instructions deliberately name no tool that READ_ONLY_MODE or
+# DISABLED_TAGS can withhold. The client already sends the model the tools it
+# can call; a second, static list here contradicts that one whenever tools are
+# hidden, and a model trusts a list of tool names over a caveat in front of it:
+# it ends up offering a change the server never registered a tool for.
+
+_READ_ONLY_NOTICE = """\
+## This server is running in READ-ONLY mode
+It cannot change anything in NetBox, whatever the user confirms: no write tool
+is registered. Changes must be made by an operator outside this server."""
+
+_DRY_RUN_NOTICE = """\
+## The server is running in DRY-RUN mode
+Write tools only return the request they would send and never change NetBox.
+Tell the user that changes were simulated."""
+
+
+def _tool_visible(*tags: str) -> bool:
+    """Whether a tool with these tags survives READ_ONLY_MODE and DISABLED_TAGS."""
+    if NETBOX_CONFIG.read_only_mode and READ_ONLY_TAG not in tags:
+        return False
+    return not NETBOX_CONFIG.disabled_tags & set(tags)
+
+
 def build_instructions() -> str:
     """Describe the server to the model, including the active safety modes."""
-    parts = [
-        "This MCP server exposes tools for the NetBox DCIM/IPAM API. Generic tools "
-        "(netbox_get_objects, netbox_get_object, netbox_create_object, ...) work for "
-        "every object type, named 'app.model' (e.g. 'dcim.device', 'ipam.prefix'). "
-        "Always pass 'fields' when listing objects to keep responses small, and "
-        "resolve related objects to numeric IDs before filtering or writing. Use "
-        "netbox_describe_object_type before a write to learn the required fields."
-    ]
+    sections = []
     if NETBOX_CONFIG.read_only_mode:
-        parts.append("The server is in READ-ONLY mode: no write tools are available.")
+        sections.append(_READ_ONLY_NOTICE)
     elif NETBOX_CONFIG.dry_run_mode:
-        parts.append(
-            "The server is in DRY-RUN mode: write tools only return the request "
-            "they would send and never change NetBox. Tell the user that changes "
-            "were simulated."
-        )
+        sections.append(_DRY_RUN_NOTICE)
     if NETBOX_CONFIG.default_branch:
-        parts.append(
+        sections.append(
             f"Calls default to the netbox-branching branch "
             f"{NETBOX_CONFIG.default_branch!r} instead of main."
         )
-    return " ".join(parts)
+
+    sections.append(
+        "This MCP server connects to the NetBox DCIM/IPAM API. Its tools cover\n"
+        "every object type, named 'app.model' (e.g. 'dcim.device',\n"
+        "'ipam.prefix'), plus global search, change logs, IP and rack capacity,\n"
+        "cable traces, config rendering, custom scripts, GraphQL queries and\n"
+        "netbox-branching branches. The server configuration decides which of\n"
+        "them you can call: your tool list is the authority, not this description."
+    )
+
+    objects_readable = _tool_visible("netbox", "objects", READ_ONLY_TAG)
+    reading = []
+    if objects_readable:
+        reading.append(
+            "Generic tools (netbox_get_objects, netbox_get_object) read every\n"
+            "object type."
+        )
+    reading.append(
+        "Always pass 'fields' when listing objects to keep responses small, and\n"
+        "resolve related objects to numeric IDs before filtering."
+    )
+    sections.append("\n".join(reading))
+
+    can_write = _tool_visible("netbox", "write")
+    if can_write or _tool_visible("netbox", "delete"):
+        writing = [
+            "## Writes",
+            "Resolve related objects to numeric IDs before writing.",
+        ]
+        if can_write:
+            writing.append(
+                "Generic tools such as netbox_create_object write every object type."
+            )
+            if objects_readable:
+                writing.append(
+                    "Use netbox_describe_object_type before a write to learn the\n"
+                    "required fields."
+                )
+        sections.append("\n".join(writing))
+
+    return "\n\n".join(sections)
 
 
 # Initialize FastMCP server
