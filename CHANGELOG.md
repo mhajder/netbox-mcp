@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/mhajder/netbox-mcp/compare/v0.4.0...v0.4.1) (2026-12-10)
+
+
+### 📦 Build
+
+* **deps:** bump astral-sh/uv ([#41](https://github.com/mhajder/netbox-mcp/issues/41)) ([8f07758](https://github.com/mhajder/netbox-mcp/commit/8f0775862794ba24f304c007e58ef92010055e21))
+* **deps:** bump the uv-dependencies group across 1 directory with 3 updates ([#45](https://github.com/mhajder/netbox-mcp/issues/45)) ([eef3094](https://github.com/mhajder/netbox-mcp/commit/eef3094dacd5c19794684c85670b3643129813af))
+
 ## [0.4.0](https://github.com/mhajder/netbox-mcp/compare/v0.3.0...v0.4.0) (2026-11-28)
 
 
