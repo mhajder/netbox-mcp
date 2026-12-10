@@ -71,8 +71,19 @@ TRACEABLE_TYPES = Literal[
     "circuits.virtualcircuittermination",
 ]
 
-_GRAPHQL_STRINGS = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|#[^\n]*')
-_GRAPHQL_WRITE_OPERATION = re.compile(r"(?:^|[\s}])(mutation|subscription)\b")
+# GraphQL string literals and comments, matched in one left-to-right pass so a
+# '#' inside a string or a quote inside a comment is read the way GraphQL reads
+# it. A comment ends at '\r' as well as '\n', as GraphQL line terminators do.
+# Where this tokenizer and GraphQL could disagree (escaped quotes in a block
+# string), it ends the string early, which exposes more text to the check below
+# and errs on the side of refusing.
+_GRAPHQL_STRINGS = re.compile(r'"""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|#[^\n\r]*')
+# A write operation keyword as a whole GraphQL name, anywhere outside strings
+# and comments. Matching anywhere rather than only after whitespace or '}' also
+# catches a keyword after a comma, which GraphQL ignores (',mutation { x }').
+_GRAPHQL_WRITE_OPERATION = re.compile(
+    r"(?<![_0-9A-Za-z])(mutation|subscription)(?![_0-9A-Za-z])"
+)
 
 
 def available_path(parent_type: str, parent_id: int, kind: str) -> str:

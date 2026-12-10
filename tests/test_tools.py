@@ -166,6 +166,10 @@ async def test_search_raises_on_auth_failure(config, client_for, netbox):
         'mutation { create_site(name: "x") { id } }',
         "query A { site_list { id } } mutation B { x }",
         "subscription { changes }",
+        ",mutation { create_site { id } }",
+        "{ site_list { id } },mutation { create_site { id } }",
+        "# comment\rmutation { create_site { id } }",
+        '"""doc"""mutation { create_site { id } }',
     ],
 )
 async def test_graphql_rejects_mutations(config, client_for, netbox, query):
@@ -183,6 +187,21 @@ async def test_graphql_allows_word_in_string(config, client_for, netbox):
             {"query": '{ site_list(filters: {name: {exact: "mutation x"}}) { id } }'},
         )
     assert result.structured_content == {"data": {"site_list": []}}
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "{ site_list { id } } # not a mutation",
+        '{ site_list(filters: {name: {exact: """subscription"""}}) { id } }',
+        "{ site_list { mutations_count } }",
+    ],
+)
+def test_graphql_write_check_ignores_comments_block_strings_and_longer_names(query):
+    from netbox_mcp.tools.extras import _GRAPHQL_STRINGS
+    from netbox_mcp.tools.extras import _GRAPHQL_WRITE_OPERATION
+
+    assert not _GRAPHQL_WRITE_OPERATION.search(_GRAPHQL_STRINGS.sub(" ", query))
 
 
 async def test_get_available_rejects_invalid_kind(config, client_for, netbox):
