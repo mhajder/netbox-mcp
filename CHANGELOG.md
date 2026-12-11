@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.2](https://github.com/mhajder/netbox-mcp/compare/v0.4.1...v0.4.2) (2026-12-11)
+
+
+### 🐛 Bug Fixes
+
+* **graphql:** close bypasses of the netbox_graphql_query mutation guard ([4001d2c](https://github.com/mhajder/netbox-mcp/commit/4001d2c4418c2edd14ff1c2b787c9e502688ae85))
+* **server:** stop listing tools in the MCP instructions ([ed7e9c1](https://github.com/mhajder/netbox-mcp/commit/ed7e9c1dd1b25865ada3dd191b851152bfefc2a9))
+
 ## [0.4.1](https://github.com/mhajder/netbox-mcp/compare/v0.4.0...v0.4.1) (2026-12-10)
 
 
