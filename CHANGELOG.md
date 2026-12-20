@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.2](https://github.com/mhajder/netbox-mcp/compare/v0.4.1...v0.4.2) (2026-12-20)
+
+
+### 🐛 Bug Fixes
+
+* **graphql:** close bypasses of the netbox_graphql_query mutation guard ([4001d2c](https://github.com/mhajder/netbox-mcp/commit/4001d2c4418c2edd14ff1c2b787c9e502688ae85))
+* **server:** stop listing tools in the MCP instructions ([ed7e9c1](https://github.com/mhajder/netbox-mcp/commit/ed7e9c1dd1b25865ada3dd191b851152bfefc2a9))
+
+
+### 📦 Build
+
+* **deps:** bump the docker group across 1 directory with 2 updates ([#53](https://github.com/mhajder/netbox-mcp/issues/53)) ([a4b5212](https://github.com/mhajder/netbox-mcp/commit/a4b52120d2130b235bda71d626521db61e8608f4))
+* **deps:** update dependencies ([3057ae8](https://github.com/mhajder/netbox-mcp/commit/3057ae8dcb75cf4c99849cd38d7ba071603a43ec))
+* require Python 3.12 or newer ([552ae73](https://github.com/mhajder/netbox-mcp/commit/552ae7337c5b6c272e8e3b7e5f2ba4d9b72b3bb4))
+
 ## [0.4.1](https://github.com/mhajder/netbox-mcp/compare/v0.4.0...v0.4.1) (2026-12-10)
 
 
